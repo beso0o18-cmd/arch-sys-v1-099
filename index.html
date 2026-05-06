@@ -3,25 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منظومة مقترحات النيابة العامة - الإصدار السحابي الكامل</title>
+    <title>منظومة النيابة العامة - الإدارة السحابية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/dist/tabler-icons.min.css">
     
-    <script>
-        // 🔒 قفل أمان الرابط
-        const ACCESS_CODE = "2026"; 
-        if (sessionStorage.getItem('site_access') !== 'granted') {
-            let entry = prompt("النظام محمي.. برجاء إدخال كود الوصول:");
-            if (entry === ACCESS_CODE) {
-                sessionStorage.setItem('site_access', 'granted');
-            } else {
-                alert("كود الوصول خاطئ!");
-                document.documentElement.innerHTML = "<body style='background:#0a1f44; color:white; display:flex; align-items:center; justify-content:center; height:100vh; font-family:Cairo;'><h1>🚫 الوصول غير مصرح به</h1></body>";
-                window.stop();
-            }
-        }
-    </script>
-
     <style>
         :root {
             --navy: #0a1f44; --gold: #c9973a; --gold-light: #f5e6a3;
@@ -29,94 +14,94 @@
             --white: #ffffff; --danger: #ff4d4d; --success: #2ecc71;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: var(--navy); color: var(--white); min-height: 100vh; overflow-x: hidden; position: relative; }
+        body { background: var(--navy); color: var(--white); min-height: 100vh; overflow-x: hidden; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .glass { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 20px; }
         
-        .bg-scene { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at center, #112d5e 0%, #0a1f44 100%); display: flex; align-items: center; justify-content: center; opacity: 0.2; }
-        .bg-scene i { font-size: 35vw; color: var(--gold); animation: scaleFloat 8s ease-in-out infinite; }
-        @keyframes scaleFloat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-box { padding: 20px; text-align: center; position: relative; border: 1px solid var(--glass-border); }
+        .stat-box i { font-size: 2rem; color: var(--gold); }
+        .stat-num { font-size: 2rem; font-weight: 900; }
 
-        .container { max-width: 1000px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
-        .glass { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .login-overlay { position: fixed; inset: 0; background: var(--navy); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        input, textarea { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 10px; color: white; margin-bottom: 10px; }
+        .btn { background: var(--gold); color: #000; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
         
-        /* الإحصائيات (Dashboard) */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 40px; }
-        .stat-box { padding: 25px; text-align: center; transition: 0.4s; border: 1px solid var(--glass-border); }
-        .stat-box i { font-size: 2.5rem; color: var(--gold); margin-bottom: 12px; }
-        .stat-num { font-size: 2.2rem; font-weight: 900; color: var(--white); }
-
-        .login-overlay { position: fixed; inset: 0; background: rgba(10, 31, 68, 0.98); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(15px); }
-        .login-card { padding: 40px; width: 100%; max-width: 450px; text-align: center; border-top: 5px solid var(--gold); }
+        /* مودال إدارة المستخدمين */
+        #mgmt-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-body { width: 100%; max-width: 600px; max-height: 80vh; overflow-y: auto; padding: 25px; border-top: 4px solid var(--gold); }
+        .user-card { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--glass-border); }
         
-        input, textarea { width: 100%; padding: 15px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 12px; color: white; margin-bottom: 15px; outline: none; text-align: right; }
-        .btn { background: var(--gold); color: #000; border: none; padding: 14px 30px; border-radius: 12px; cursor: pointer; font-weight: 700; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn:hover { background: var(--gold-light); transform: translateY(-3px); }
-        
-        .proposal-item { padding: 25px; margin-bottom: 25px; border-right: 4px solid var(--gold); animation: slideIn 0.5s ease; text-align: right; }
+        .proposal-item { padding: 20px; margin-bottom: 20px; border-right: 4px solid var(--gold); }
         .hidden { display: none; }
     </style>
 </head>
 <body>
 
-<div class="bg-scene"><i class="ti ti-scale"></i></div>
-
 <div id="login-page" class="login-overlay">
-    <div class="glass login-card">
-        <img src="LOGO.png" alt="Logo" style="width: 100px; margin-bottom: 20px;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1041/1041658.png'">
-        <h2 style="color: var(--gold); margin-bottom: 25px; font-weight: 900;">منظومة التطوير الرقمي</h2>
+    <div class="glass" style="padding: 40px; width: 400px; text-align: center;">
+        <h2 style="color: var(--gold); margin-bottom: 20px;">منظومة النيابة العامة</h2>
         <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-            <button onclick="window.setLoginMode('user')" id="t-user" class="btn" style="flex:1;">موظف</button>
-            <button onclick="window.setLoginMode('admin')" id="t-admin" class="btn" style="flex:1; background:none; color:white; border:1px solid var(--gold);">مدير</button>
+            <button onclick="setLoginMode('user')" id="t-user" class="btn" style="flex:1;">موظف</button>
+            <button onclick="setLoginMode('admin')" id="t-admin" class="btn" style="flex:1; background:none; color:white; border:1px solid var(--gold);">مدير</button>
         </div>
         <input type="text" id="login-username" placeholder="رقم الموبايل">
         <input type="password" id="login-pass" class="hidden" placeholder="كلمة المرور">
-        <button class="btn" onclick="window.handleLogin()" style="width: 100%;"><i class="ti ti-lock-open"></i> دخول آمن</button>
+        <button class="btn" onclick="window.handleLogin()" style="width: 100%;">دخول للنظام</button>
     </div>
 </div>
 
 <div class="container hidden" id="main-content">
     <header style="text-align: center; margin-bottom: 40px;">
-        <h1 style="color: var(--gold-light); font-weight: 900;">منظومة مقترحات النيابة العامة</h1>
-        <p id="user-display" style="margin-top: 10px;"></p>
-        <button onclick="location.reload()" style="background:none; border:1px solid var(--danger); color:var(--danger); padding:5px 15px; border-radius:20px; cursor:pointer; margin-top:10px;">خروج</button>
+        <h1 style="color: var(--gold-light);">لوحة التحكم السحابية</h1>
+        <p id="user-display" style="opacity:0.8"></p>
     </header>
 
     <div class="stats-grid">
         <div class="glass stat-box">
             <i class="ti ti-message-2"></i>
             <div class="stat-num" id="stat-proposals">0</div>
-            <div style="opacity: 0.7;">المقترحات</div>
+            <div>إجمالي المقترحات</div>
         </div>
         <div class="glass stat-box">
-            <i class="ti ti-user-check"></i>
+            <i class="ti ti-users"></i>
             <div class="stat-num" id="stat-members">0</div>
-            <div style="opacity: 0.7;">الأعضاء</div>
+            <div>الأعضاء المسجلين</div>
+            <button id="admin-view-btn" class="btn hidden" style="padding:4px 8px; font-size:0.7rem; margin-top:5px;" onclick="window.openMgmt()">تعديل/حذف</button>
         </div>
     </div>
 
-    <section id="admin-panel" class="hidden glass" style="padding: 25px; margin-bottom: 30px; text-align: right;">
-        <h3 style="color: var(--gold); margin-bottom: 15px;">إدارة الموظفين (تسجيل الدخول المسموح)</h3>
-        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px;">
+    <section id="admin-panel" class="hidden glass" style="padding: 25px; margin-bottom: 30px;">
+        <h3 style="color: var(--gold); margin-bottom: 15px;">تسجيل موظف جديد بالسحابة</h3>
+        <div style="display: flex; gap: 10px;">
             <input type="text" id="m-name" placeholder="اسم الموظف">
             <input type="tel" id="m-phone" placeholder="رقم الموبايل">
-            <button class="btn" onclick="window.addMember()">حفظ الموظف</button>
+            <button class="btn" onclick="window.addMember()">حفظ سحابي</button>
         </div>
     </section>
 
-    <section class="glass" style="padding: 30px; margin-bottom: 40px; text-align: right;">
-        <h3 style="color: var(--gold); margin-bottom: 20px;">تقديم مقترح جديد</h3>
-        <input type="text" id="p-title" placeholder="عنوان المقترح">
-        <textarea id="p-desc" placeholder="وصف المشكلة..."></textarea>
-        <textarea id="p-sol" placeholder="الحل المقترح..."></textarea>
-        <button class="btn" style="width: 100%;" onclick="window.submitProposal()">إرسال للسحابة</button>
+    <section class="glass" style="padding: 25px; margin-bottom: 30px;">
+        <h3 style="color: var(--gold-light); margin-bottom: 15px;">تقديم مقترح تطويري</h3>
+        <input type="text" id="p-title" placeholder="عنوان الموضوع">
+        <textarea id="p-desc" placeholder="وصف المشكلة"></textarea>
+        <textarea id="p-sol" placeholder="الحل المقترح"></textarea>
+        <button class="btn" style="width: 100%;" onclick="window.submitProposal()">إرسال المقترح</button>
     </section>
 
     <div id="feed-container"></div>
 </div>
 
+<div id="mgmt-modal" onclick="if(event.target == this) this.style.display='none'">
+    <div class="glass modal-body">
+        <h3 style="color: var(--gold); margin-bottom: 20px; border-bottom: 1px solid var(--gold); padding-bottom: 10px;">إدارة بيانات الموظفين</h3>
+        <div id="users-list-target"></div>
+        <button class="btn" style="width:100%; margin-top:20px; background:var(--danger); color:white;" onclick="document.getElementById('mgmt-modal').style.display='none'">إغلاق</button>
+    </div>
+</div>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } 
-    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyC2UAHQeL7uoeo3IwIlr0a__XsFYk9eVS0",
@@ -124,8 +109,7 @@
         projectId: "niaba-system",
         storageBucket: "niaba-system.firebasestorage.app",
         messagingSenderId: "707072306922",
-        appId: "1:707072306922:web:63e4be8904198dce43f193",
-        measurementId: "G-CWRZ350JF8"
+        appId: "1:707072306922:web:63e4be8904198dce43f193"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -142,17 +126,14 @@
     window.handleLogin = async () => {
         const u = document.getElementById('login-username').value;
         const p = document.getElementById('login-pass').value;
-
         if(window.mode === 'admin') {
-            if(u === 'admin' && p === 'admin2026') {
-                window.currentUser = { name: 'الإدارة', role: 'admin' };
-                startApp();
-            } else { alert('بيانات مدير النظام غير صحيحة'); }
+            if(u === 'admin' && p === 'admin2026') { window.currentUser = { name: 'المدير', role: 'admin' }; startApp(); }
+            else alert('خطأ في بيانات الإدارة');
         } else {
             onSnapshot(collection(db, "members"), (snap) => {
                 const user = snap.docs.map(d => d.data()).find(m => m.phone === u);
                 if(user) { window.currentUser = { ...user, role: 'user' }; startApp(); }
-                else { alert('هذا الرقم غير مسجل في النظام'); }
+                else alert('الرقم غير مسجل');
             }, { onlyOnce: true });
         }
     };
@@ -160,89 +141,100 @@
     function startApp() {
         document.getElementById('login-page').style.display = 'none';
         document.getElementById('main-content').classList.remove('hidden');
-        document.getElementById('user-display').innerText = `المتصل: ${window.currentUser.name}`;
-        if(window.currentUser.role === 'admin') document.getElementById('admin-panel').classList.remove('hidden');
-        syncDashboard();
-        loadData();
+        document.getElementById('user-display').innerText = `مرحباً: ${window.currentUser.name}`;
+        if(window.currentUser.role === 'admin') {
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('admin-view-btn').classList.remove('hidden');
+        }
+        syncData();
     }
 
-    // 📊 تحديث الإحصائيات (Dashboard) من السحابة مباشرة
-    function syncDashboard() {
-        onSnapshot(collection(db, "proposals"), (snap) => {
-            document.getElementById('stat-proposals').innerText = snap.size;
+    function syncData() {
+        // تحديث العدادات والمقترحات
+        onSnapshot(collection(db, "proposals"), s => {
+            document.getElementById('stat-proposals').innerText = s.size;
+            renderProposals(s);
         });
-        onSnapshot(collection(db, "members"), (snap) => {
-            document.getElementById('stat-members').innerText = snap.size;
+        onSnapshot(collection(db, "members"), s => {
+            document.getElementById('stat-members').innerText = s.size;
+            renderUsersList(s);
         });
     }
 
-    // 💾 حفظ الموظفين في Firebase
+    // 👥 إدارة الموظفين (عرض، حذف، تعديل)
+    window.openMgmt = () => document.getElementById('mgmt-modal').style.display = 'flex';
+
+    function renderUsersList(snap) {
+        const target = document.getElementById('users-list-target');
+        target.innerHTML = '';
+        snap.forEach(s => {
+            const u = s.data(); const id = s.id;
+            target.innerHTML += `
+                <div class="user-card">
+                    <div><b>${u.name}</b><br><small>${u.phone}</small></div>
+                    <div style="display:flex; gap:5px;">
+                        <button onclick="window.editUser('${id}', '${u.name}', '${u.phone}')" class="btn" style="padding:5px; background:var(--success);"><i class="ti ti-edit"></i></button>
+                        <button onclick="window.deleteUser('${id}', '${u.name}')" class="btn" style="padding:5px; background:var(--danger);"><i class="ti ti-trash"></i></button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    window.deleteUser = async (id, name) => {
+        if(confirm(`حذف ${name} نهائياً؟`)) await deleteDoc(doc(db, "members", id));
+    };
+
+    window.editUser = async (id, oldName, oldPhone) => {
+        const newName = prompt("تعديل الاسم:", oldName);
+        const newPhone = prompt("تعديل الهاتف:", oldPhone);
+        if(newName && newPhone) {
+            await updateDoc(doc(db, "members", id), { name: newName, phone: newPhone });
+            alert("تم التحديث");
+        }
+    };
+
     window.addMember = async () => {
         const n = document.getElementById('m-name').value;
         const ph = document.getElementById('m-phone').value;
         if(n && ph) {
-            try {
-                await addDoc(collection(db, "members"), { name: n, phone: ph });
-                alert('تم حفظ الموظف في السحابة بنجاح');
-                document.getElementById('m-name').value = '';
-                document.getElementById('m-phone').value = '';
-            } catch (e) { alert('خطأ في الاتصال بالسحابة'); }
-        } else { alert('برجاء ملء جميع البيانات'); }
+            await addDoc(collection(db, "members"), { name: n, phone: ph });
+            document.getElementById('m-name').value = ''; document.getElementById('m-phone').value = '';
+        }
     };
 
+    // 📝 إدارة المقترحات
     window.submitProposal = async () => {
         const t = document.getElementById('p-title').value;
         const d = document.getElementById('p-desc').value;
         const s = document.getElementById('p-sol').value;
         if(t && d && s) {
             await addDoc(collection(db, "proposals"), {
-                title: t, desc: d, sol: s,
-                author: window.currentUser.name,
-                reply: null,
-                timestamp: Date.now(),
-                date: new Date().toLocaleDateString('ar-EG')
+                title: t, desc: d, sol: s, author: window.currentUser.name,
+                timestamp: Date.now(), date: new Date().toLocaleDateString('ar-EG')
             });
-            alert('تم إرسال المقترح بنجاح');
-            document.getElementById('p-title').value = '';
-            document.getElementById('p-desc').value = '';
-            document.getElementById('p-sol').value = '';
+            alert('تم الإرسال');
+            document.getElementById('p-title').value = ''; document.getElementById('p-desc').value = ''; document.getElementById('p-sol').value = '';
         }
     };
 
-    function loadData() {
-        const q = query(collection(db, "proposals"), orderBy("timestamp", "desc"));
-        onSnapshot(q, (snap) => {
-            const container = document.getElementById('feed-container');
-            container.innerHTML = '';
-            snap.forEach(docSnap => {
-                const p = docSnap.data();
-                const id = docSnap.id;
-                container.innerHTML += `
-                    <div class="glass proposal-item">
-                        <h3 style="color:var(--gold-light); font-weight:900;">${p.title}</h3>
-                        <p style="margin:10px 0;"><strong>المشكلة:</strong> ${p.desc}</p>
-                        <p><strong>الحل:</strong> ${p.sol}</p>
-                        <div style="font-size:0.8rem; opacity:0.7; margin-top:10px;">بواسطة: ${p.author} | ${p.date}</div>
-                        ${p.reply ? `<div style="margin-top:10px; color:var(--success); border-top:1px solid var(--glass-border); padding-top:10px;"><b>رد الإدارة:</b> ${p.reply}</div>` : ''}
-                        ${window.currentUser.role === 'admin' ? `
-                            <div style="margin-top:15px; display:flex; gap:10px;">
-                                <button onclick="window.replyProp('${id}')" class="btn" style="padding:5px 15px; font-size:0.8rem; background:var(--success); color:white;">رد</button>
-                                <button onclick="window.deleteProp('${id}')" class="btn" style="padding:5px 15px; font-size:0.8rem; background:var(--danger); color:white;">حذف</button>
-                            </div>
-                        ` : ''}
-                    </div>`;
-            });
+    function renderProposals(snap) {
+        const container = document.getElementById('feed-container');
+        container.innerHTML = '';
+        const docs = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => b.timestamp - a.timestamp);
+        docs.forEach(p => {
+            container.innerHTML += `
+                <div class="glass proposal-item">
+                    <h3 style="color:var(--gold-light)">${p.title}</h3>
+                    <p><b>المشكلة:</b> ${p.desc}</p>
+                    <p><b>الحل:</b> ${p.sol}</p>
+                    <div style="font-size:0.8rem; opacity:0.6; margin-top:10px;">بواسطة: ${p.author} | ${p.date}</div>
+                    ${window.currentUser.role === 'admin' ? `<button onclick="window.deleteProp('${p.id}')" class="btn" style="background:red; color:white; margin-top:10px;">حذف المقترح</button>` : ''}
+                </div>`;
         });
     }
 
-    window.replyProp = async (id) => {
-        const r = prompt('أدخل الرد:');
-        if(r) await updateDoc(doc(db, "proposals", id), { reply: r });
-    };
+    window.deleteProp = async (id) => { if(confirm('حذف المقترح؟')) await deleteDoc(doc(db, "proposals", id)); };
 
-    window.deleteProp = async (id) => {
-        if(confirm('حذف نهائي؟')) await deleteDoc(doc(db, "proposals", id));
-    };
 </script>
 </body>
 </html>
