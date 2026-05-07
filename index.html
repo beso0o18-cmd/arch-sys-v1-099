@@ -150,18 +150,44 @@
         document.getElementById('login-pass').className = (m === 'admin') ? '' : 'hidden';
     };
 
+// --- دالة تسجيل الدخول (التي أرسلتها أنت) ---
     window.handleLogin = async () => {
         const u = document.getElementById('login-username').value;
         const p = document.getElementById('login-pass').value;
         if(window.mode === 'admin') {
-            if(u === 'admin' && p === 'admin2026') { window.currentUser = { name: 'المدير', role: 'admin' }; startApp(); }
+            if(u === 'admin' && p === 'admin2026') { 
+                window.currentUser = { name: 'المدير العام', role: 'admin' }; 
+                startApp(); 
+            }
             else alert('خطأ في بيانات الإدارة');
         } else {
             onSnapshot(collection(db, "members"), (snap) => {
                 const user = snap.docs.map(d => d.data()).find(m => m.phone === u);
-                if(user) { window.currentUser = { ...user, role: 'user' }; startApp(); }
-                else alert('الرقم غير مسجل');
+                if(user) { 
+                    window.currentUser = { ...user, role: 'user' }; 
+                    startApp(); 
+                }
+                else alert('عذراً، هذا الرقم غير مسجل في منظومة الأعضاء');
             }, { onlyOnce: true });
+        }
+    };
+
+    // --- أضف هذه الدالة هنا لكي يعمل زر الخروج ---
+    window.handleLogout = () => {
+        if(confirm("هل أنت متأكد من تسجيل الخروج؟")) {
+            // مسح بيانات الجلسة
+            window.currentUser = null;
+
+            // تبديل الواجهات
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('login-page').style.display = 'flex';
+
+            // تنظيف الخانات
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-pass').value = '';
+            
+            // العودة لقمة الصفحة
+            window.scrollTo(0, 0);
         }
     };
 
